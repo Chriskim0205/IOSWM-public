@@ -31,7 +31,7 @@ flowchart LR
 1. 실행 시작 알림을 Telegram으로 보내고 Appium 세션을 연다.
 2. `scenarios/` 의 시나리오를 체크리스트 순서대로 실행한다. (시나리오 1개 = 모듈 1개 = 체크리스트 1~3행)
 3. 성공하면 시트에 `Pass` 를 기록하고 다음 시나리오로 넘어간다.
-4. 실패하면 로그 기록 → LLM 리포트 → Jira 이슈 → 알림을 처리한 뒤, 후속 시나리오가 깨진 상태에서 오탐을 내지 않도록 실행을 중단한다.
+4. 실패하면 로그 기록 → LLM 리포트 → Jira 이슈 → 알림을 처리한 뒤, 송금 등 선행 상태가 중요한 시나리오는 후속 오탐을 막기 위해 실행을 중단하고, 스왑 등은 실패를 기록한 뒤 다음 시나리오로 진행한다.
 5. 종료 시 총 소요 시간을 알린다. (1회 실행 약 7~10분)
 
 ## 기술 스택
@@ -87,8 +87,8 @@ TestFlight 기반 설치/업데이트 시나리오(`update_app`, `remove_install
 **사전 준비**: macOS + Xcode, Appium Server(XCUITest driver), 개발자 서명된 iOS 실기기, 대상 앱 설치
 
 ```bash
-git clone https://github.com/Chriskim0205/IOSWM.git
-cd IOSWM
+git clone https://github.com/Chriskim0205/IOSWM-public.git
+cd IOSWM-public
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
@@ -110,7 +110,7 @@ python tools/generate_tc_app.py path/to/spec.pdf
 
 ## 설계 메모
 
-- **Fail-fast**: 지갑 상태가 시나리오 간에 이어지므로, 한 단계가 실패하면 이후 결과를 신뢰할 수 없다고 보고 즉시 중단합니다.
+- **Fail-fast**: 지갑 상태가 시나리오 간에 이어지므로, 송금처럼 선행 상태가 중요한 단계가 실패하면 즉시 중단합니다. 스왑 등 일부 시나리오는 실패를 기록하고 계속 진행합니다.
 - **사람이 읽는 이슈**: 원시 예외 로그 대신 재현 절차 형식으로 정리된 이슈가 등록되어, 개발자가 시트와 로그를 오가지 않아도 됩니다.
 - **기존 QA 프로세스 유지**: 팀이 쓰던 체크리스트 시트와 Jira 워크플로를 그대로 결과 저장소로 사용해 도입 비용을 없앴습니다.
 
